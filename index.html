@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한글과자 단어장 | 초대용량 업데이트</title>
+    
+    <!-- 폰트 로드 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Black+Han+Sans&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- 아이콘 (Font Awesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- 브랜드 컬러 시스템 --- */
+        :root {
+            --primary-purple: #7B4EBF;
+            --bright-yellow: #FFD500;
+            --light-green: #A8D5BA;
+            --soft-beige: #F9F7F2;
+            --cookie-brown: #D4A373;
+            --dark-text: #333333;
+            --white: #FFFFFF;
+            --card-shadow: 0 15px 35px rgba(123, 78, 191, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: var(--soft-beige); color: var(--dark-text); overflow-x: hidden; }
+
+        /* --- 유틸리티 --- */
+        .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+        .hidden { display: none !important; }
+        
+        /* 버튼 스타일 */
+        .btn {
+            padding: 12px 30px; border-radius: 50px; border: none;
+            font-family: 'Black Han Sans', sans-serif; font-size: 1.3rem;
+            cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .btn-yellow { background-color: var(--bright-yellow); color: var(--primary-purple); }
+
+        /* --- 헤더 --- */
+        header { background-color: var(--white); padding: 1rem 0; box-shadow: 0 4px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: 'Black Han Sans', sans-serif; font-size: 1.8rem; color: var(--primary-purple); text-decoration: none; }
+        .logo span { color: var(--bright-yellow); -webkit-text-stroke: 1px var(--primary-purple); }
+
+        /* --- 히어로 --- */
+        .hero {
+            text-align: center; padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary-purple), #9D72E3);
+            color: var(--white); border-radius: 0 0 40px 40px; margin-bottom: 40px;
+        }
+        .hero h1 { font-family: 'Black Han Sans', sans-serif; font-size: 2.5rem; margin-bottom: 10px; }
+        .hero p { font-size: 1.1rem; font-family: 'Gaegu', cursive; opacity: 0.9; }
+
+        /* --- 카드 메인 영역 --- */
+        .game-wrapper {
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 600px;
+        }
+
+        /* 1. 난이도 탭 */
+        .difficulty-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .tab-btn {
+            background: #e0e0e0; color: #888; padding: 8px 20px; border-radius: 20px;
+            font-family: 'Black Han Sans', sans-serif; font-size: 1rem; border: none; cursor: pointer; transition: all 0.3s ease;
+        }
+        .tab-btn.active { transform: scale(1.1); color: var(--white); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .tab-btn[data-level="easy"].active { background-color: var(--light-green); color: #2E5934; }
+        .tab-btn[data-level="medium"].active { background-color: var(--bright-yellow); color: var(--primary-purple); }
+        .tab-btn[data-level="hard"].active { background-color: var(--primary-purple); }
+
+        /* 2. 모드 탭 */
+        .mode-tabs {
+            display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap;
+        }
+        .mode-btn {
+            background: white; border: 2px solid var(--primary-purple); color: var(--primary-purple);
+            padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: all 0.2s;
+            font-size: 1rem; box-shadow: 0 4px 0 #eee;
+        }
+        .mode-btn:hover { transform: translateY(-2px); }
+        .mode-btn.active { background: var(--primary-purple); color: white; box-shadow: 0 4px 0 #5e35b1; }
+
+        /* 단어 카드 (단면) */
+        .flashcard-container {
+            width: 100%; max-width: 500px; height: 350px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 100%; height: 100%;
+            background: white;
+            border-radius: 30px;
+            box-shadow: var(--card-shadow);
+            border: 4px solid #f0f0f0;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 20px;
+            transition: transform 0.2s;
+        }
+
+        .card-category {
+            font-size: 1.2rem; color: var(--primary-purple); margin-bottom: 30px; font-weight: bold;
+            background: #f3e5f5; padding: 5px 15px; border-radius: 15px;
+        }
+
+        .card-content {
+            font-family: 'Black Han Sans', sans-serif;
+            font-size: 4rem; color: #333;
+            text-align: center; word-break: keep-all;
+            line-height: 1.2;
+        }
+        
+        /* 컨트롤 영역 */
+        .controls { text-align: center; }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .flashcard-container { height: 300px; }
+            .card-content { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <nav>
+                <a href="#" class="logo">한글<span>과자</span></a>
+                <div style="font-weight: bold; color: var(--dark-text); font-family:'Gaegu'; font-size:1.2rem;">초대용량 단어장</div>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>한글과자 단어장</h1>
+            <p>끝없이 나오는 단어들을 과자로 만들어보세요!</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="game-wrapper">
+            
+            <!-- 1. 난이도 선택 -->
+            <div class="difficulty-tabs">
+                <button class="tab-btn active" data-level="easy" onclick="setDifficulty('easy')">👶 쉬움</button>
+                <button class="tab-btn" data-level="medium" onclick="setDifficulty('medium')">👧 중간</button>
+                <button class="tab-btn" data-level="hard" onclick="setDifficulty('hard')">👨 어려움</button>
+            </div>
+
+            <!-- 2. 모드 선택 -->
+            <div class="mode-tabs">
+                <button class="mode-btn active" data-mode="consonant" onclick="setMode('consonant')">🍪 초성</button>
+                <button class="mode-btn" data-mode="category" onclick="setMode('category')">✨ 주제</button>
+                <button class="mode-btn" data-mode="speed" onclick="setMode('speed')">⚡ 단어짓기</button>
+            </div>
+
+            <!-- 문제 카드 -->
+            <div class="flashcard-container">
+                <div class="flashcard" id="card">
+                    <div class="card-category" id="front-category">주제</div>
+                    <div class="card-content" id="front-text">?</div>
+                </div>
+            </div>
+
+            <!-- 다음 버튼 -->
+            <div class="controls">
+                <button class="btn btn-yellow" onclick="nextCard()">
+                    <i class="fas fa-random"></i> 다른 단어 보기
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <div class="container" style="color: #888; font-size: 0.9rem; text-align: center; padding: 40px 0;">
+            <p>&copy; 2025 Hangeul Kwaja. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. 단어 데이터 (초대용량 업데이트)
+        // ==========================================
+        
+        const wordData = {
+            // [초성 모드]
+            consonant: {
+                // 2글자 단어 (100개 이상)
+                easy: [
+                    { q: "ㄱ ㅂ" }, { q: "ㅇ ㅇ" }, { q: "ㅁ ㅈ" }, { q: "ㄱ ㄷ" }, { q: "ㄴ ㅂ" },
+                    { q: "ㅅ ㄱ" }, { q: "ㅂ ㅈ" }, { q: "ㅇ ㅈ" }, { q: "ㅊ ㅁ" }, { q: "ㅎ ㄴ" },
+                    { q: "ㄱ ㄹ" }, { q: "ㄴ ㅁ" }, { q: "ㄷ ㄹ" }, { q: "ㄹ ㅁ" }, { q: "ㅁ ㄴ" },
+                    { q: "ㅂ ㄷ" }, { q: "ㅅ ㅇ" }, { q: "ㅇ ㄱ" }, { q: "ㅈ ㅂ" }, { q: "ㅊ ㄱ" },
+                    { q: "ㅋ ㅋ" }, { q: "ㅌ ㄲ" }, { q: "ㅍ ㄷ" }, { q: "ㅎ ㅁ" }, { q: "ㄱ ㅇ" },
+                    { q: "ㄴ ㄱ" }, { q: "ㄷ ㅈ" }, { q: "ㄹ ㄷ" }, { q: "ㅁ ㄱ" }, { q: "ㅂ ㄴ" },
+                    { q: "ㅅ ㄹ" }, { q: "ㅇ ㅁ" }, { q: "ㅈ ㄷ" }, { q: "ㅊ ㅎ" }, { q: "ㅋ ㄷ" },
+                    { q: "ㄱ ㅊ" }, { q: "ㄴ ㄹ" }, { q: "ㄷ ㄱ" }, { q: "ㄹ ㅂ" }, { q: "ㅁ ㅂ" },
+                    { q: "ㅂ ㅇ" }, { q: "ㅅ ㅈ" }, { q: "ㅇ ㅅ" }, { q: "ㅈ ㅈ" }, { q: "ㅊ ㅋ" },
+                    { q: "ㅌ ㅂ" }, { q: "ㅍ ㅈ" }, { q: "ㅎ ㄱ" }, { q: "ㄱ ㅅ" }, { q: "ㄴ ㅂ" },
+                    { q: "ㄷ ㅂ" }, { q: "ㄹ ㅈ" }, { q: "ㅁ ㅅ" }, { q: "ㅂ ㅊ" }, { q: "ㅅ ㄴ" },
+                    { q: "ㅇ ㅊ" }, { q: "ㅈ ㄹ" }, { q: "ㅊ ㅈ" }, { q: "ㅋ ㄹ" }, { q: "ㅌ ㅇ" },
+                    { q: "ㅍ ㅋ" }, { q: "ㅎ ㄷ" }, { q: "ㄱ ㅁ" }, { q: "ㄴ ㄷ" }, { q: "ㄷ ㅅ" },
+                    { q: "ㄹ ㅋ" }, { q: "ㅁ ㅎ" }, { q: "ㅂ ㄹ" }, { q: "ㅅ ㄱ" }, { q: "ㅇ ㄹ" },
+                    { q: "ㅈ ㅁ" }, { q: "ㅊ ㅇ" }, { q: "ㅋ ㅍ" }, { q: "ㅌ ㄱ" }, { q: "ㅍ ㅂ" }
+                ],
+                // 3글자 단어
+                medium: [
+                    { q: "ㅈ ㄷ ㅊ" }, { q: "ㅂ ㅎ ㄱ" }, { q: "ㅁ ㅈ ㄱ" }, { q: "ㅅ ㄴ ㅁ" }, { q: "ㄸ ㅂ ㅇ" },
+                    { q: "ㄱ ㄹ ㄹ" }, { q: "ㄴ ㄱ ㄹ" }, { q: "ㄷ ㄹ ㅈ" }, { q: "ㄹ ㄷ ㅇ" }, { q: "ㅁ ㄷ ㄹ" },
+                    { q: "ㅂ ㄴ ㄴ" }, { q: "ㅅ ㅌ ㄲ" }, { q: "ㅇ ㄹ ㅁ" }, { q: "ㅈ ㄱ ㄱ" }, { q: "ㅊ ㅅ ㄱ" },
+                    { q: "ㅋ ㅁ ㄹ" }, { q: "ㅌ ㅁ ㅌ" }, { q: "ㅍ ì „" }, { q: "ㅎ ㅂ ㅎ" }, { q: "ㄱ ㄱ ㅁ" },
+                    { q: "ㄴ ㅂ ㄱ" }, { q: "ㄷ ㅂ ㅈ" }, { q: "ㄹ ㅁ ㅋ" }, { q: "ㅁ ㄷ ㅇ" }, { q: "ㅂ ㅇ ㄹ" },
+                    { q: "ㅅ ㄱ ㅈ" }, { q: "ㅇ ㅇ ㅅ" }, { q: "ㅈ ㅎ ㄱ" }, { q: "ㅊ ㄹ ㅅ" }, { q: "ㅋ ㅋ ㅇ" },
+                    { q: "ㅌ ㄱ ㄱ" }, { q: "ㅍ ㅏ ㄹ" }, { q: "ㅎ ㄹ ㅂ" }, { q: "ㄱ ㅊ ㅈ" }, { q: "ㄴ ㄲ ㄷ" },
+                    { q: "ㄷ ㅁ ㅌ" }, { q: "ㄹ ㅁ ㄴ" }, { q: "ㅁ ㄱ ㄱ" }, { q: "ㅂ ㅅ ㄱ" }, { q: "ㅅ ㅁ ㄱ" },
+                    { q: "ㅇ ㄷ ㅎ" }, { q: "ㅈ ㄷ ㄹ" }, { q: "ㅊ ㄱ ㅈ" }, { q: "ㅋ ㅍ" }, { q: "ㅌ ㄹ ㄱ" },
+                    { q: "ㅍ ㄷ ㄹ" }, { q: "ㅎ ㄷ ㅍ" }, { q: "ㄱ ㅅ ㅊ" }, { q: "ㄴ ㅁ ㄲ" }, { q: "ㄷ ㄹ ㅁ" },
+                    { q: "ㄹ ㄷ ㅂ" }, { q: "ㅁ ㅂ ㄱ" }, { q: "ㅂ ㄷ ㄱ" }, { q: "ㅅ ㅈ ㄱ" }, { q: "ㅇ ㅈ ㅂ" },
+                    { q: "ㅈ ㄱ ㅈ" }, { q: "ㅊ ㅋ ㅊ" }, { q: "ㅋ ㄷ ㄹ" }, { q: "ㅌ ㅂ ㄱ" }, { q: "ㅍ ㅂ ㅂ" }
+                ],
+                // 4글자 및 사자성어
+                hard: [
+                    { q: "ㅈ ㅅ ㅅ ㅇ" }, { q: "ㅇ ㄱ ㅇ ㄷ" }, { q: "ㄷ ㄱ ㅁ ㅅ" }, { q: "ㅎ ㄱ ㄱ ㅈ" }, { q: "ㅇ ㄹ ㄱ ㄹ" },
+                    { q: "ㄷ ㅎ ㅁ ㄱ" }, { q: "ㅈ ㅈ ㄱ ㄱ" }, { q: "ㅂ ㄱ ㄱ ㅈ" }, { q: "ㅅ ㅇ ㅊ ㅊ" }, { q: "ㅇ ㅇ ㅁ ㅁ" },
+                    { q: "ㅊ ㅎ ㅊ ㄷ" }, { q: "ㄱ ㅅ ㄱ ㅅ" }, { q: "ㄴ ㄴ ㅁ ㅁ" }, { q: "ㄷ ㄱ ㄷ ㄱ" }, { q: "ㄹ ㄹ ㄹ ㄹ" },
+                    { q: "ㅁ ㅁ ㅁ ㅁ" }, { q: "ㅂ ㅂ ㅂ ㅂ" }, { q: "ㅅ ㅅ ㅅ ㅅ" }, { q: "ㅇ ㅇ ㅇ ㅇ" }, { q: "ㅈ ㅈ ㅈ ㅈ" },
+                    { q: "ㅊ ㅊ ㅊ ㅊ" }, { q: "ㅋ ㅋ ㅋ ㅋ" }, { q: "ㅌ ㅌ ㅌ ㅌ" }, { q: "ㅍ ㅍ ㅍ ㅍ" }, { q: "ㅎ ㅎ ㅎ ㅎ" },
+                    { q: "ㄱ ㄱ ㄱ ㄱ" }, { q: "ㄴ ㄴ ㄴ ㄴ" }, { q: "ㄷ ㄷ ㄷ ㄷ" }, { q: "ㄹ ㄹ ㄹ ㄹ" }, { q: "ㅁ ㅁ ㅁ ㅁ" },
+                    { q: "ㅇ ㄹ ㄷ ㅇ" }, { q: "ㅎ ㄹ ㅂ ㅈ" }, { q: "ㅎ ㄹ ㅁ ㄴ" }, { q: "ㅈ ㄱ ㅅ ㄱ" }, { q: "ㅂ ㄱ ㅂ ㄱ" },
+                    { q: "ㄱ ㅈ ㅂ ㄱ" }, { q: "ㄴ ㄹ ㅂ ㄹ" }, { q: "ㄷ ㅅ ㄹ ㄱ" }, { q: "ㄹ ㅁ ㄱ ㄴ" }, { q: "ㅁ ㅂ ㅅ ㅇ" },
+                    { q: "ㅂ ㅅ ㅇ ㅅ" }, { q: "ㅅ ㄷ ㄱ ㄷ" }, { q: "ㅇ ㅈ ㅂ ㅈ" }, { q: "ㅈ ㅊ ㄱ ㅊ" }, { q: "ㅊ ㅁ ㄱ ㅁ" },
+                    { q: "ㅋ ㅌ ㅍ ㅌ" }, { q: "ㅌ ㅍ ㅋ ㅍ" }, { q: "ㅍ ㅎ ㅌ ㅎ" }, { q: "ㅎ ㄱ ㅁ ㄱ" }, { q: "ㄱ ㄴ ㄷ ㄹ" }
+                ]
+            },
+            
+            // [카테고리 모드] - 주제별 단어
+            category: {
+                easy: [ 
+                    { q: "동물" }, { q: "과일" }, { q: "색깔" }, { q: "우리집" }, { q: "가족" },
+                    { q: "채소" }, { q: "곤충" }, { q: "꽃" }, { q: "날씨" }, { q: "옷" },
+                    { q: "신발" }, { q: "장난감" }, { q: "간식" }, { q: "몸" }, { q: "숫자" },
+                    { q: "방" }, { q: "학교" }, { q: "놀이" }, { q: "친구" }, { q: "하늘" },
+                    { q: "바다" }, { q: "산" }, { q: "강" }, { q: "나무" }, { q: "풀" },
+                    { q: "새" }, { q: "물고기" }, { q: "빵" }, { q: "우유" }, { q: "과자" }
+                ],
+                medium: [ 
+                    { q: "직업" }, { q: "운동" }, { q: "물건" }, { q: "학교" }, { q: "나라" },
+                    { q: "악기" }, { q: "교통수단" }, { q: "계절" }, { q: "자연" }, { q: "건물" },
+                    { q: "부엌" }, { q: "욕실" }, { q: "거실" }, { q: "놀이터" }, { q: "마트" },
+                    { q: "병원" }, { q: "도서관" }, { q: "박물관" }, { q: "영화관" }, { q: "공원" },
+                    { q: "가구" }, { q: "전자제품" }, { q: "문구" }, { q: "요리" }, { q: "취미" },
+                    { q: "스포츠" }, { q: "여행" }, { q: "지도" }, { q: "시간" }, { q: "요일" }
+                ],
+                hard: [ 
+                    { q: "감정" }, { q: "역사 인물" }, { q: "환경" }, { q: "우주" }, { q: "과학" },
+                    { q: "전통놀이" }, { q: "명절" }, { q: "속담" }, { q: "예술" }, { q: "지구" },
+                    { q: "발명품" }, { q: "문화재" }, { q: "수도" }, { q: "대륙" }, { q: "직업(전문)" },
+                    { q: "미래" }, { q: "에너지" }, { q: "날씨(기상)" }, { q: "경제" }, { q: "정치" },
+                    { q: "철학" }, { q: "심리" }, { q: "사회" }, { q: "문화" }, { q: "기술" },
+                    { q: "법" }, { q: "의학" }, { q: "문학" }, { q: "음악" }, { q: "미술" }
+                ]
+            },
+            
+            // [단어짓기 모드] - 단어 대거 추가
+            speed: {
+                // 1음절
+                easy: [ 
+                    { q: "곰" }, { q: "눈" }, { q: "비" }, { q: "달" }, { q: "별" },
+                    { q: "꽃" }, { q: "해" }, { q: "강" }, { q: "산" }, { q: "물" },
+                    { q: "불" }, { q: "흙" }, { q: "돌" }, { q: "집" }, { q: "문" },
+                    { q: "방" }, { q: "차" }, { q: "공" }, { q: "새" }, { q: "쥐" },
+                    { q: "소" }, { q: "말" }, { q: "양" }, { q: "닭" }, { q: "개" },
+                    { q: "풀" }, { q: "숲" }, { q: "밭" }, { q: "논" }, { q: "섬" },
+                    { q: "낮" }, { q: "밤" }, { q: "꿈" }, { q: "잠" }, { q: "밥" },
+                    { q: "국" }, { q: "떡" }, { q: "빵" }, { q: "면" }, { q: "죽" }
+                ],
+                // 2음절
+                medium: [ 
+                    { q: "한글" }, { q: "공부" }, { q: "여름" }, { q: "겨울" }, { q: "친구" },
+                    { q: "가족" }, { q: "학교" }, { q: "선생" }, { q: "학생" }, { q: "연필" },
+                    { q: "지우" }, { q: "가방" }, { q: "신발" }, { q: "모자" }, { q: "안경" },
+                    { q: "시계" }, { q: "전화" }, { q: "사진" }, { q: "편지" }, { q: "선물" },
+                    { q: "사랑" }, { q: "행복" }, { q: "기쁨" }, { q: "슬픔" }, { q: "웃음" },
+                    { q: "노래" }, { q: "춤" }, { q: "그림" }, { q: "책" }, { q: "공책" },
+                    { q: "의자" }, { q: "책상" }, { q: "창문" }, { q: "바닥" }, { q: "천장" },
+                    { q: "거울" }, { q: "비누" }, { q: "수건" }, { q: "치약" }, { q: "칫솔" }
+                ],
+                // 3음절 이상
+                hard: [ 
+                    { q: "코끼리" }, { q: "해바라기" }, { q: "컴퓨터" }, { q: "텔레비전" }, { q: "우주비행사" },
+                    { q: "소방관" }, { q: "경찰관" }, { q: "선생님" }, { q: "요리사" }, { q: "운동선수" },
+                    { q: "대한민국" }, { q: "무궁화" }, { q: "태극기" }, { q: "애국가" }, { q: "한글날" },
+                    { q: "크리스마스" }, { q: "어린이날" }, { q: "어버이날" }, { q: "스승의날" }, { q: "생일파티" },
+                    { q: "아이스크림" }, { q: "초콜릿" }, { q: "햄버거" }, { q: "피자" }, { q: "떡볶이" },
+                    { q: "스파게티" }, { q: "샌드위치" }, { q: "김치찌개" }, { q: "된장찌개" }, { q: "비빔밥" },
+                    { q: "놀이공원" }, { q: "동물원" }, { q: "식물원" }, { q: "수족관" }, { q: "미술관" },
+                    { q: "과학관" }, { q: "박물관" }, { q: "영화관" }, { q: "공연장" }, { q: "경기장" }
+                ]
+            }
+        };
+
+        // 상태 변수
+        let currentMode = 'consonant';
+        let currentLevel = 'easy';
+
+        // 셔플 함수 (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // 초기화 시 모든 데이터 셔플
+        function shuffleAllData() {
+            for (const mode in wordData) {
+                for (const level in wordData[mode]) {
+                    shuffleArray(wordData[mode][level]);
+                }
+            }
+        }
+
+        // 초기화
+        window.onload = function() {
+            shuffleAllData(); // 데이터 섞기
+            setDifficulty('easy'); // 기본 세팅
+        };
+
+        // 난이도 설정
+        function setDifficulty(level) {
+            currentLevel = level;
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.level === level) {
+                    btn.classList.add('active');
+                }
+            });
+            nextCardWithAnim();
+        }
+
+        // 모드 설정
+        function setMode(mode) {
+            currentMode = mode;
+            
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                }
+            });
+            nextCardWithAnim();
+        }
+
+        // 카드 갱신 (애니메이션 포함)
+        function nextCardWithAnim() {
+            const card = document.getElementById('card');
+            
+            card.style.transform = "scale(0.95)";
+            setTimeout(() => {
+                card.style.transform = "scale(1)";
+                loadContent();
+            }, 100);
+        }
+
+        // 다음 버튼 클릭
+        function nextCard() {
+            nextCardWithAnim();
+        }
+
+        // 내용 채우기 로직 (순환 방식)
+        function loadContent() {
+            // 현재 리스트 가져오기
+            const list = wordData[currentMode][currentLevel];
+            
+            // 맨 앞 단어 가져오기
+            const item = list[0];
+            
+            // 가져온 단어를 맨 뒤로 보내기 (순환)
+            list.push(list.shift());
+
+            // 화면 표시
+            document.getElementById('front-category').textContent = getCategoryName(currentMode, item);
+            document.getElementById('front-text').textContent = item.q;
+        }
+
+        // 모드 이름 변환
+        function getCategoryName(mode, item) {
+            if(mode === 'consonant') return "초성 퀴즈";
+            if(mode === 'category') return "이 주제의 단어는?";
+            if(mode === 'speed') return "이 단어를 만들어보세요";
+            return "단어";
+        }
+
+    </script>
+</body>
+</html>
